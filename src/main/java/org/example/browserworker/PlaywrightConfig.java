@@ -1,32 +1,19 @@
 package org.example.browserworker;
 
 import com.microsoft.playwright.*;
-import jakarta.annotation.PreDestroy;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
-@Component
+@Configuration
 public class PlaywrightConfig {
 
-    private final Playwright playwright;
-    private final Browser browser;
-
-    public PlaywrightConfig() {
-
-        this.playwright = Playwright.create();
-
-        this.browser = playwright.chromium().launch(
-                new BrowserType.LaunchOptions()
-                        .setHeadless(true)
-        );
+    @Bean(destroyMethod = "close")
+    public Playwright playwright() {
+        return Playwright.create();
     }
 
-    public Browser browser() {
-        return browser;
-    }
-
-    @PreDestroy
-    public void close() {
-        browser.close();
-        playwright.close();
+    @Bean(destroyMethod = "close")
+    public Browser browser(Playwright playwright) {
+        return playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
     }
 }

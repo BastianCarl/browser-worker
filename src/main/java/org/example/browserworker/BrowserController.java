@@ -13,8 +13,6 @@ public class BrowserController {
     @PostMapping("/scrape")
     public ProductScrapeResponse scrape(@RequestBody ProductScrapeRequest request) {
 
-        return browserService.scrape(
-                request.url()
-        );
+        return browserService.scrape(request.url());
     }
 }

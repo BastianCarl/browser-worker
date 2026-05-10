@@ -5,12 +5,12 @@ import jakarta.annotation.PreDestroy;
 import org.springframework.stereotype.Component;
 
 @Component
-public class PlaywrightManager {
+public class PlaywrightConfig {
 
     private final Playwright playwright;
     private final Browser browser;
 
-    public PlaywrightManager() {
+    public PlaywrightConfig() {
 
         this.playwright = Playwright.create();
 
@@ -26,7 +26,6 @@ public class PlaywrightManager {
 
     @PreDestroy
     public void close() {
-
         browser.close();
         playwright.close();
     }

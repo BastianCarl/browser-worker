@@ -1,4 +1,4 @@
-package org.example.browserworker;
+package org.example.browserworker.config;
 
 import com.microsoft.playwright.*;
 import org.springframework.context.annotation.Bean;

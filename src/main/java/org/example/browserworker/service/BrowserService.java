@@ -1,7 +1,9 @@
-package org.example.browserworker;
+package org.example.browserworker.service;
 
 import com.microsoft.playwright.*;
 import lombok.RequiredArgsConstructor;
+import org.example.browserworker.dto.ProductScrapeResponse;
+import org.example.browserworker.scraper.EMAGScraper;
 import org.springframework.stereotype.Service;
 
 @Service

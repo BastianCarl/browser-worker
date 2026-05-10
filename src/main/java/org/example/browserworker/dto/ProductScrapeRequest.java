@@ -1,4 +1,4 @@
-package org.example.browserworker;
+package org.example.browserworker.dto;
 
 import jakarta.validation.constraints.NotBlank;
 

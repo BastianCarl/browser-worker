@@ -1,0 +1,241 @@
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\BrowserController.java
+==================================================
+
+package org.example.browserworker;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/browser")
+@RequiredArgsConstructor
+public class BrowserController {
+
+    private final BrowserService browserService;
+
+    @PostMapping("/scrape")
+    public ProductScrapeResponse scrape(@RequestBody ProductScrapeRequest request) {
+
+        return browserService.scrape(
+                request.url()
+        );
+    }
+}
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\BrowserService.java
+==================================================
+
+package org.example.browserworker;
+
+import com.microsoft.playwright.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class BrowserService {
+
+    private final Browser browser;
+    private final EmagScraper scraper;
+
+    public ProductScrapeResponse scrape(
+            String url
+    ) {
+        return scraper.scrape(
+                browser,
+                url
+        );
+    }
+}
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\BrowserWorkerApplication.java
+==================================================
+
+package org.example.browserworker;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class BrowserWorkerApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(BrowserWorkerApplication.class, args);
+    }
+
+}
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\EmagScraper.java
+==================================================
+
+package org.example.browserworker;
+
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Page;
+import org.springframework.stereotype.Component;
+
+@Component
+public class EmagScraper implements ProductScraper {
+
+    @Override
+    public ProductScrapeResponse scrape(
+            Browser browser,
+            String url) {
+
+        BrowserContext context =
+                browser.newContext();
+
+        Page page = context.newPage();
+
+        try {
+
+            page.navigate(url);
+
+            page.waitForSelector("[data-test='page-title']");
+            page.waitForSelector("[data-test='main-price']");
+
+            String title = page.locator("[data-test='page-title']").innerText();
+            String priceText = page.locator("[data-test='main-price']").innerText();
+
+            return new ProductScrapeResponse(
+                   title, priceText
+            );
+        } finally {
+
+            context.close();
+        }
+    }
+}
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\PlaywrightConfig.java
+==================================================
+
+package org.example.browserworker;
+
+import com.microsoft.playwright.*;
+import jakarta.annotation.PreDestroy;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class PlaywrightConfig {
+
+    private Playwright playwright;
+    private Browser browser;
+
+    @Bean
+    public Playwright playwright() {
+        this.playwright = Playwright.create();
+        return playwright;
+    }
+
+    @Bean
+    public Browser browser(Playwright playwright) {
+        this.browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
+        return browser;
+    }
+
+    @PreDestroy
+    public void close() {
+        if (browser != null) {
+            browser.close();
+        }
+
+        if (playwright != null) {
+            playwright.close();
+        }
+    }
+}
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\ProductScraper.java
+==================================================
+
+package org.example.browserworker;
+
+import com.microsoft.playwright.Browser;
+
+public interface ProductScraper {
+    ProductScrapeResponse scrape(
+            Browser browser,
+            String url
+    );
+}
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\ProductScrapeRequest.java
+==================================================
+
+package org.example.browserworker;
+
+import jakarta.validation.constraints.NotBlank;
+
+public record ProductScrapeRequest(
+        @NotBlank
+        String url) {}
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\ProductScrapeResponse.java
+==================================================
+
+package org.example.browserworker;
+
+public record ProductScrapeResponse(
+        String title,
+        String price) { }
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\main\java\org\example\browserworker\UrlRequest.java
+==================================================
+
+package org.example.browserworker;
+
+import jakarta.validation.constraints.NotBlank;
+public record UrlRequest(
+        @NotBlank
+        String url) { }
+
+
+
+==================================================
+FILE: E:\db\browser-worker\src\test\java\org\example\browserworker\BrowserWorkerApplicationTests.java
+==================================================
+
+package org.example.browserworker;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class BrowserWorkerApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
+
+}
+
+

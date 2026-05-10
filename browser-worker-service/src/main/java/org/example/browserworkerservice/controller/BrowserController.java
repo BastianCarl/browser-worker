@@ -1,9 +1,10 @@
-package org.example.browserworker.controller;
+package org.example.browserworkerservice.controller;
+
 
 import lombok.RequiredArgsConstructor;
-import org.example.browserworker.service.BrowserService;
-import org.example.browserworker.dto.ProductScrapeRequest;
-import org.example.browserworker.dto.ProductScrapeResponse;
+import org.example.browserworkerclient.dto.ProductScrapeRequest;
+import org.example.browserworkerclient.dto.ProductScrapeResponse;
+import org.example.browserworkerservice.service.BrowserService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

@@ -1,9 +1,9 @@
-package org.example.browserworker.scraper;
+package org.example.browserworkerservice.scraper;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
-import org.example.browserworker.dto.ProductScrapeResponse;
+import org.example.browserworkerclient.dto.ProductScrapeResponse;
 import org.springframework.stereotype.Component;
 
 @Component

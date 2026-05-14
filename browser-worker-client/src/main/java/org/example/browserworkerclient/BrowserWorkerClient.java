@@ -1,9 +1,13 @@
-package org.example.browserworkerclient.dto;
+package org.example.browserworkerclient;
 
 import lombok.RequiredArgsConstructor;
+import org.example.browserworkerclient.dto.ProductScrapeRequest;
+import org.example.browserworkerclient.dto.ProductScrapeResponse;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 @RequiredArgsConstructor
+@Component
 public class BrowserWorkerClient {
 
     private final RestClient restClient;

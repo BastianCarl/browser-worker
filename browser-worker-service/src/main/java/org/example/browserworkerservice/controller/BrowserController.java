@@ -1,6 +1,5 @@
 package org.example.browserworkerservice.controller;
 
-
 import lombok.RequiredArgsConstructor;
 import org.example.browserworkerclient.dto.ProductScrapeRequest;
 import org.example.browserworkerclient.dto.ProductScrapeResponse;
@@ -16,7 +15,6 @@ public class BrowserController {
 
     @PostMapping("/scrape")
     public ProductScrapeResponse scrape(@RequestBody ProductScrapeRequest request) {
-
         return browserService.scrape(request.url());
     }
 }

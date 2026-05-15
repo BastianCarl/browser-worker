@@ -12,8 +12,8 @@ public class FetcherController {
 
     private final FetcherService browserService;
 
-    @PostMapping("/fetcher")
-    public FetchResult scrape(@RequestBody FetcherRequest  fetcherRequest) {
+    @PostMapping("/fetch")
+    public FetchResult fetch(@RequestBody FetcherRequest  fetcherRequest) {
         return browserService.fetch(fetcherRequest);
     }
 }

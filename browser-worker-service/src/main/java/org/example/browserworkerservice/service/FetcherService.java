@@ -18,17 +18,9 @@ public class FetcherService {
 
     private static final int VIEWPORT_WIDTH = 1920;
     private static final int VIEWPORT_HEIGHT = 1080;
-
-    private static final String USER_AGENT =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
-                    "AppleWebKit/537.36 (KHTML, like Gecko) " +
-                    "Chrome/136.0.0.0 Safari/537.36";
-
     public FetchResult fetch(FetcherRequest request) {
 
-        Page page = browserContext.newPage();
-
-        try {
+        try (Page page = browserContext.newPage()) {
 
             page.setViewportSize(
                     VIEWPORT_WIDTH,
@@ -58,9 +50,6 @@ public class FetcherService {
                     Instant.now()
             );
 
-        } finally {
-
-            page.close();
         }
     }
 }

@@ -8,28 +8,32 @@ import org.example.browserworkerclient.dto.FetcherRequest;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @RequiredArgsConstructor
 public class FetcherService {
 
-    private final Browser browser;
+    private final BrowserContext browserContext;
 
     private static final int VIEWPORT_WIDTH = 1920;
     private static final int VIEWPORT_HEIGHT = 1080;
 
     private static final String USER_AGENT =
-            "Mozilla/5.0";
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+                    "AppleWebKit/537.36 (KHTML, like Gecko) " +
+                    "Chrome/136.0.0.0 Safari/537.36";
 
     public FetchResult fetch(FetcherRequest request) {
 
-        try (BrowserContext context = browser.newContext(
-                new Browser.NewContextOptions()
-                        .setViewportSize(VIEWPORT_WIDTH, VIEWPORT_HEIGHT)
-                        .setUserAgent(USER_AGENT)
-        )) {
+        Page page = browserContext.newPage();
 
-            Page page = context.newPage();
+        try {
+
+            page.setViewportSize(
+                    VIEWPORT_WIDTH,
+                    VIEWPORT_HEIGHT
+            );
 
             Response response = page.navigate(
                     request.url(),
@@ -37,7 +41,12 @@ public class FetcherService {
                             .setTimeout(request.timeout().toMillis())
             );
 
-            page.waitForLoadState(LoadState.NETWORKIDLE);
+            page.waitForLoadState(LoadState.DOMCONTENTLOADED);
+
+            page.waitForTimeout(
+                    ThreadLocalRandom.current()
+                            .nextInt(1500, 4000)
+            );
 
             String html = page.content();
 
@@ -48,6 +57,10 @@ public class FetcherService {
                     page.title(),
                     Instant.now()
             );
+
+        } finally {
+
+            page.close();
         }
     }
 }

@@ -2,6 +2,7 @@ package org.example.browserworkerservice.service;
 
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.LoadState;
+import com.microsoft.playwright.options.WaitUntilState;
 import lombok.RequiredArgsConstructor;
 import org.example.browserworkerclient.dto.FetchResult;
 import org.example.browserworkerclient.dto.FetcherRequest;
@@ -31,11 +32,14 @@ public class FetcherService {
 
             Response response = page.navigate(
                     request.url(),
-                    new Page.NavigateOptions().setTimeout(request.timeout().toMillis())
+                    new Page.NavigateOptions()
+                            .setWaitUntil(WaitUntilState.DOMCONTENTLOADED)
+                            .setTimeout(request.timeout().toMillis())
             );
 
-            page.waitForLoadState(LoadState.DOMCONTENTLOADED);
-            page.waitForTimeout(ThreadLocalRandom.current().nextInt(1500, 4000));
+            page.waitForTimeout(
+                    ThreadLocalRandom.current().nextInt(1500, 4000)
+            );            page.waitForTimeout(ThreadLocalRandom.current().nextInt(1500, 4000));
             String html = page.content();
             return new FetchResult(
                     page.url(),

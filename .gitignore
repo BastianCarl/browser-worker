@@ -119,7 +119,7 @@ downloads/
 screenshots/
 html-dumps/
 exports/
-
+browser-worker-service/playwright-data
 # =========================
 # Database files
 # =========================
